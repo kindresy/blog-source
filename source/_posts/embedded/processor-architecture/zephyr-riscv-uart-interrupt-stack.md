@@ -32,9 +32,16 @@ toc: true
 
 ## 驱动接线和应用注册回调，是两次不同的登记
 
-系统启动会用到两个 `IRQ_CONNECT`。PLIC 驱动把上游的机器态外部中断接到自己的 `plic_irq_handler`。NS16550 驱动把串口在 PLIC 下的那一路接到 `uart_ns16550_isr`，同时留下设备实例，方便内核调用 ISR（中断服务程序）时把它作为参数传进去。
+系统启动会用到两个 `IRQ_CONNECT`。PLIC 驱动把机器态外部中断接到自己的 `plic_irq_handler`。再看 NS16550 驱动，下面四行摘自串口实例的初始化宏。行尾的反斜杠是 C 宏的续行符。[uart_ns16550.c，第 1821～1824 行](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1821-L1824)
 
-这里有个容易看走眼的宏。虽然 `IRQ_CONNECT` 写在初始化函数里，处理函数和参数的对应关系却是静态声明的，Zephyr 在构建时据此生成软件 ISR 表。到了启动阶段，还要实际设置优先级、打开相应中断线路。生成表能回答“来了该调用谁”，使能状态决定“这一路放行了没有”。[RISC-V 的 IRQ_CONNECT 实现](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/include/zephyr/arch/riscv/irq.h#L71-L76) · [PLIC 注册父中断](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L895-L907) · [NS16550 注册子中断](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1816-L1825)
+```c
+		IRQ_CONNECT(DT_INST_IRQN(n), DT_INST_IRQ(n, priority),	      \
+			    uart_ns16550_isr, DEVICE_DT_INST_GET(n),	      \
+			    UART_NS16550_IRQ_FLAGS(n));			      \
+		irq_enable(DT_INST_IRQN(n));                                  \
+```
+
+把第三个参数和第四个参数一起读，这个串口的中断服务程序（ISR）是 `uart_ns16550_isr`，调用时传给它的参数是串口设备实例。虽然 `IRQ_CONNECT` 出现在初始化函数里，内核构建时就会把函数和参数登记进软件 ISR 表。启动时才设置硬件优先级，并在紧接着的 `irq_enable` 里放行 PLIC 的这一条输入。[RISC-V 的 IRQ_CONNECT 实现](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/include/zephyr/arch/riscv/irq.h#L71-L76) · [PLIC 注册父中断](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L895-L907)
 
 稍后样例进入 `main()`，才做第二次登记。它通过 `uart_irq_callback_user_data_set()` 把自己的 `serial_cb` 交给串口驱动，然后调用 `uart_irq_rx_enable()` 打开 **UART 自己**的接收中断。前者变成驱动实例里保存的一个回调指针，后者会写 UART 的 IER 寄存器。于是硬件接线和应用逻辑可以各管一段：换一个按二进制帧收包的应用，处理函数可以另写，原来的串口中断接线还可以沿用。[样例如何注册回调和开启 RX](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/drivers/uart/echo_bot/src/main.c#L78-L98) · [驱动保存并调用回调](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1258-L1285) · [IER 接收使能](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1130-L1138)
 
@@ -42,8 +49,33 @@ toc: true
 
 断在 `plic_irq_handler` 入口，这次读到的 `mcause` 是 `0x800000000000000b`。在这个 RV64 配置里，最高位为 1 表示中断，余下的 `0xb` 等于 11。**到这一步，hart 还不知道发起者是串口。**
 
-1. **先按 11 找控制器。** 这次构建采用直接 trap 入口，`mtvec` 指向 `_isr_wrapper`。汇编入口保存现场，识别出中断，最外层进入 IRQ 栈，再取原因码 11。它从 `_sw_isr_table[11]` 取出函数与参数，调用 PLIC 驱动。[设置 trap 入口](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/soc/common/riscv-privileged/vector.S#L95-L111) · [汇编入口按原因分派](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/arch/riscv/core/isr.S#L611-L664)
-2. **再按 10 找外设。** `plic_irq_handler` 读取当前 hart 对应的 claim 寄存器，领到源 10。它用 10 查 PLIC 自己那段软件表，调用其中的 `uart_ns16550_isr(dev)`。claim 这次读操作本身就会领取中断。断点观察时可以看驱动已经保存的源号，避免为了打印又读一次 claim。[读取并保存源号](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L489-L530) · [按源号调用子 ISR](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L551-L566)
+**先按 11 找控制器。** 这次构建采用直接 trap 入口，`mtvec` 指向 `_isr_wrapper`。汇编入口保存现场，识别出中断，最外层进入 IRQ 栈。下面是入口末段的 RISC-V 汇编，走到这里时，寄存器 `a0` 里装着原因码 11。[设置 trap 入口](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/soc/common/riscv-privileged/vector.S#L95-L111) · [isr.S，第 653～664 行](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/arch/riscv/core/isr.S#L653-L664)
+
+```asm
+	la t0, _sw_isr_table
+	slli a0, a0, (RV_REGSHIFT + 1)
+	add t0, t0, a0
+
+	/* Load argument in a0 register */
+	lr a0, 0(t0)
+
+	/* Load ISR function address in register t1 */
+	lr t1, RV_REGSIZE(t0)
+
+	/* Call ISR function */
+	jalr ra, t1, 0
+```
+
+第一行取出软件 ISR 表的基址。一个表项里有两个机器字，前一个存参数，后一个存函数地址。RV64 上这两项各占 8 字节，所以左移得到的偏移量是 `11 × 16`。随后两个 `lr` 是 Zephyr 的加载宏，在这个构建中展开为 `ld` 指令。等到最后一行间接调用时，`t1` 指向 `plic_irq_handler`，`a0` 已经换成 PLIC 设备实例。[RV64 的寄存器加载宏](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/arch/riscv/core/asm_macros.inc#L9-L14)
+
+**再按 10 找外设。** 进入 `plic_irq_handler` 后，驱动执行 `const uint32_t local_irq = sys_read32(claim_complete_addr);` 读取 claim 寄存器。这次读回 10，同时就把这笔请求领走了。断点观察时可以看驱动保存的源号，再读一次 claim 会尝试领取下一笔。接下来驱动检查源号，再走下面两行 C。[读取并保存源号，第 489～530 行](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L489-L530) · [intc_plic.c，第 552～553 行](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L552-L553)
+
+```c
+	ite = &config->isr_table[local_irq];
+	ite->isr(ite->arg);
+```
+
+`config->isr_table` 指向这颗 PLIC 对应的子表。下标 10 找到这一笔请求的串口 ISR，传给它的 `ite->arg` 正是刚才 `IRQ_CONNECT` 留下的串口设备实例。
 
 如果自己翻生成文件，还会碰到 **22** 和 **0xB0B**。这四个数在同一笔中断里各有用处。
 
@@ -58,21 +90,38 @@ toc: true
 
 ## 中断已经到了，为什么还没有回显？
 
-`uart_ns16550_isr()` 的第一件事就是调用已登记的 `serial_cb(dev, user_data)`。此时应用提供的这段代码仍在**中断上下文**里。回调先用 `uart_irq_update()` 把 UART 的 IIR（中断标识寄存器）读入驱动缓存，再用 `uart_irq_rx_ready()` 判断是不是该收数据了。`uart_fifo_read()` 才会检查线路状态、读接收寄存器，把真正的字节交给软件。下面按上游样例的行为缩写，略去缓冲区长度处理。[驱动缓存 IIR](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1239-L1249) · [读取接收数据寄存器](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L531-L540)
+串口 ISR 取到设备实例，检查它有没有登记过回调。本例执行的那一行是 `dev_data->cb(dev, dev_data->cb_data);`。现在轮到应用的 `serial_cb`，它仍在**中断上下文**里。它先用 `uart_irq_update()` 把 UART 的 IIR（中断标识寄存器）读入驱动缓存，再用 `uart_irq_rx_ready()` 判断接收状态。两步都通过，才进入下面这段完整的读 FIFO 循环。[驱动调用回调，第 1278～1285 行](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1278-L1285) · [echo_bot 的 main.c，第 43～58 行](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/drivers/uart/echo_bot/src/main.c#L43-L58)
 
-```text
-serial_cb 在中断里运行
-    更新并检查 UART 接收状态
-    逐字节读空接收 FIFO
-        普通字符        → 暂存到 rx_buf
-        行结束且已有内容 → 将这一行放入 uart_msgq，K_NO_WAIT
+```c
+	/* read until FIFO empty */
+	while (uart_fifo_read(uart_dev, &c, 1) == 1) {
+		if ((c == '\n' || c == '\r') && rx_buf_pos > 0) {
+			/* terminate string */
+			rx_buf[rx_buf_pos] = '\0';
 
-main 在线程里运行
-    从 uart_msgq 取一行，没有就等待（K_FOREVER）
-    用 uart_poll_out 依次发出 "Echo: "、这一行和换行
+			/* if queue is full, message is silently dropped */
+			k_msgq_put(&uart_msgq, &rx_buf, K_NO_WAIT);
+
+			/* reset the buffer (it was copied to the msgq) */
+			rx_buf_pos = 0;
+		} else if (rx_buf_pos < (sizeof(rx_buf) - 1)) {
+			rx_buf[rx_buf_pos++] = c;
+		}
+		/* else: characters beyond buffer size are dropped */
+	}
 ```
 
-这里有三个缓冲位置。**UART FIFO** 装刚到的字节，**rx_buf** 暂存还没收完的一行，**uart_msgq** 把完整行从中断交给线程。只送一个 `A` 时，前两步都可能走完，消息队列仍然是空的。回调在遇到回车或换行后才尝试投递非空的一行。如果队列已满，例程会丢掉这一行，因为中断回调不能睡眠等空位。[上游回调与主线程的完整实现](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/drivers/uart/echo_bot/src/main.c#L31-L105)
+顺着字符 `A` 走一次。`uart_fifo_read(..., &c, 1)` 每次请求一个字节，底层检查线路状态，读接收寄存器，这才把 `0x41` 从 **UART FIFO** 交到软件手里。它既非换行也非回车，于是走进 `else if`，写入 **rx_buf**。等第二个字符回车到来，`rx_buf_pos` 已经是 1，代码给字符串补上结束符，用 `k_msgq_put` 把整行复制到 **uart_msgq**，然后复用接收缓冲区。`K_NO_WAIT` 表示回调不会睡眠等空位，若队列已满，样例会丢掉这一行。[驱动缓存 IIR](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L1239-L1249) · [驱动读取接收数据寄存器](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/serial/uart_ns16550.c#L531-L540)
+
+发回屏幕的三次 `print_uart` 在主线程里。只输入 `A` 时，消息队列还是空的，`K_FOREVER` 让线程一直等。回车使完整的一行入队，线程得到运行机会后，才通过 `uart_poll_out` 逐字符发送。[main.c，第 64～70 行的打印函数](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/drivers/uart/echo_bot/src/main.c#L64-L70) · [第 101～105 行的主线程循环](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/drivers/uart/echo_bot/src/main.c#L101-L105)
+
+```c
+	while (k_msgq_get(&uart_msgq, &tx_buf, K_FOREVER) == 0) {
+		print_uart("Echo: ");
+		print_uart(tx_buf);
+		print_uart("\r\n");
+	}
+```
 
 回调返回后，这块板的 PLIC 驱动向 claim/complete 寄存器写回 **10**，结束这次服务。离开最外层中断时，内核有机会重新调度，汇编恢复将要运行的线程现场并执行 `mret`。所以“字符已经从硬件取走”“中断已经完成”“主线程已经打印”是三个可分别观察的时刻。[PLIC 的完成操作](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/interrupt_controller/intc_plic.c#L551-L567) · [RISC-V 返回路径](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/arch/riscv/core/isr.S#L672-L812)
 
@@ -108,3 +157,7 @@ qemu-system-riscv64 -machine virt -cpu rv64 -smp 1 -m 256 -bios none \
 串口输出和 UART trace 来自普通运行。另一次用同一个 ELF 在 GDB 断点核对，PLIC 入口的 `mcause` 两次都是 `0x800000000000000b`，进入 NS16550 的 ISR 后，驱动保存的 PLIC 源号两次都是 10，也都走到了 `serial_cb`。第二次刚进入回调时，`rx_buf_pos = 1`，`rx_buf[0] = 0x41`。回调还没读回车，先前的 A 已经在应用缓冲区里了。整个过程运行在模拟器上。[查看本次串口、寄存器与断点记录节选](/2026/11/30/zephyr-riscv-uart-interrupt-stack/qemu-observations.txt)
 
 下次只看到“串口没回显”，我会先看接收寄存器里的字节有没有被读走。若还留在 FIFO，就沿中断使能、PLIC 和驱动回调查。若字节已经到了 `rx_buf`，下一步看行结束符和消息队列。这一次，半秒钟的安静恰好说明了样例在等什么。
+
+同样让串口收到一个字符，换到采用 APLIC 和 IMSIC 的 Linux 系统，处理外部中断的入口和领取源号的方式都会变。可以把两条路径对照着读。[跟读 Linux 的 APLIC、IMSIC 和串口中断](/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/)
+
+文中 C 与汇编摘自 Zephyr v4.2.0，代码块按所标行号连续摘录。串口驱动版权归 Wind River Systems, Inc.（2010、2012–2015）和 Intel Corp.（2020–2023）。trap 入口归 Jean-Paul Etienne（2016）、Foundries.io Ltd（2018）和 BayLibre, SAS（2020）。PLIC 驱动归 Jean-Paul Etienne（2017）和 Meta（2023），Antmicro 于 2018 年贡献。`echo_bot` 归 Libre Solar Technologies GmbH（2022）。这些源文件均使用 Apache-2.0 许可证。[上游许可证全文](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/LICENSE)

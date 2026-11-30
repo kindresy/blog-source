@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="855" viewBox="0 0 400 855" role="img" aria-labelledby="title desc">
+  <title id="title">字符 A 如何从串口到达 Linux TTY</title>
+  <desc id="desc">在此次单 hart QEMU virt 运行中，S 态 APLIC 基址为 0x0d000000，源 10 为高电平有效，TARGET[10] 值为 2。收到 A 后，APLIC 转交 MSI 到 0x28000000，写入数据 2。hart 0 看到原因 9，Linux 读写 stopei 领取 EIID 2，再以 Linux IRQ 11 分派。8250 驱动从串口接收寄存器读取 0x41，交给 TTY。MSI 路径由配置还原，未采集总线波形。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#356366"/>
+    </marker>
+    <style>
+      text { font-family:system-ui,"Noto Sans CJK SC",sans-serif; fill:#163638 }
+      .heading { font-size:24px; font-weight:700 }
+      .section { font-size:18px; font-weight:700 }
+      .label { font-size:19px; font-weight:700 }
+      .line { font-size:17px }
+      .detail { font-size:16px }
+      .panel { fill:#fff; stroke:#88aaa7; stroke-width:1.4 }
+      .arrow { stroke:#356366; stroke-width:2; marker-end:url(#arrow) }
+    </style>
+  </defs>
+  <rect width="400" height="855" rx="14" fill="#f6f6ef"/>
+  <text x="20" y="38" class="heading">一个字符 A 的中断路径</text>
+  <text x="20" y="65" class="detail">QEMU virt · 单 hart · Linux 6.12.119</text>
+
+  <rect x="18" y="82" width="364" height="114" rx="9" fill="#fff1dc" stroke="#b18a57" stroke-width="1.4"/>
+  <text x="32" y="110" class="section">启动时 · 配置 S 态 APLIC</text>
+  <text x="32" y="137" class="line">基址 0x0d000000，源 10 高电平有效。</text>
+  <text x="32" y="163" class="line">TARGET[10] = 0x2</text>
+  <text x="32" y="185" class="detail">目标是 hart 0 的 S 态文件，EIID 为 2。</text>
+
+  <text x="20" y="231" class="section">收到 A 时</text>
+  <rect x="18" y="246" width="364" height="72" rx="9" class="panel"/>
+  <text x="32" y="275" class="label">UART 收到 0x41</text>
+  <text x="32" y="301" class="line">接收条件满足，拉高 APLIC 的源 10。</text>
+  <path d="M200 320v17" class="arrow"/>
+  <rect x="18" y="342" width="364" height="94" rx="9" class="panel"/>
+  <text x="32" y="371" class="label">APLIC 向 S 态 IMSIC 发 MSI</text>
+  <text x="32" y="397" class="line">写地址 0x28000000，写入数据 2。</text>
+  <text x="32" y="422" class="line">IMSIC 把 EIID 2 标为待处理。</text>
+  <path d="M200 438v17" class="arrow"/>
+  <rect x="18" y="460" width="364" height="94" rx="9" class="panel"/>
+  <text x="32" y="489" class="label">hart 0 进入 S 态外部中断</text>
+  <text x="32" y="515" class="line">scause 的中断原因码为 9。</text>
+  <text x="32" y="540" class="line">内核读写 stopei，领取 EIID 2。</text>
+  <path d="M200 556v17" class="arrow"/>
+  <rect x="18" y="578" width="364" height="72" rx="9" class="panel"/>
+  <text x="32" y="607" class="label">Linux 分派 IRQ 11</text>
+  <text x="32" y="633" class="line">调用 serial8250_interrupt。</text>
+  <path d="M200 652v17" class="arrow"/>
+  <rect x="18" y="674" width="364" height="94" rx="9" fill="#e4f2ec" stroke="#719d87" stroke-width="1.4"/>
+  <text x="32" y="703" class="label">8250 从 UART 读出 0x41</text>
+  <text x="32" y="729" class="line">uart_insert_char 把字符 A 交给 TTY。</text>
+  <text x="32" y="753" class="detail">字节从串口寄存器读取，MSI 只携带编号。</text>
+
+  <text x="20" y="806" class="detail">MSI 写入的地址和数据由配置还原。</text>
+  <text x="20" y="830" class="detail">内核领取的 EIID、IRQ 和字符由断点核对。</text>
+</svg>

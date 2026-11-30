@@ -1,0 +1,39 @@
+#!/bin/sh
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+dmesg -n 1
+stty -F /dev/ttyS0 raw -echo min 1 time 0
+echo "GUEST kernel $(uname -r)"
+echo "GUEST cmdline $(cat /proc/cmdline)"
+dir=/sys/firmware/devicetree/base/soc
+for node in serial@10000000 interrupt-controller@d000000 interrupt-controller@28000000; do
+    echo "DT $node $(tr '\0' ' ' < "$dir/$node/compatible")"
+    for prop in phandle interrupt-parent interrupts msi-parent interrupts-extended riscv,num-ids; do
+        if [ -e "$dir/$node/$prop" ]; then printf '%s = ' "$prop"; od -An -tx1 "$dir/$node/$prop"; fi
+    done
+done
+snapshot() {
+    cat /proc/interrupts > "/tmp/irqs.$1"
+    cat /proc/tty/driver/serial > "/tmp/tty.$1"
+}
+echo "WAITING_FOR_HOST"
+sleep 1
+snapshot PRE
+dd bs=1 count=1 of=/tmp/a 2>/dev/null
+snapshot A
+dd bs=1 count=1 of=/tmp/cr 2>/dev/null
+snapshot CR
+for stage in PRE A CR; do
+    echo "IRQ_STAGE $stage"
+    cat "/tmp/irqs.$stage"
+    cat "/tmp/tty.$stage"
+done
+echo "RX_A=$(od -An -tx1 /tmp/a) RX_CR=$(od -An -tx1 /tmp/cr)"
+echo "UART driver $(readlink -f /sys/class/tty/ttyS0/device/driver)"
+dmesg | grep -Ei 'imsic|aplic|ttyS0' | head -30
+echo END_LINUX_AIA_TEST
+sleep 1
+poweroff -f

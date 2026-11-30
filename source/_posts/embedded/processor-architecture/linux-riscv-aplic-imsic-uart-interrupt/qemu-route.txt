@@ -1,0 +1,140 @@
+Linux 串口中断实录　一次 A、一次回车
+2026-11-30
+
+运行一　在没有调试器的情况下接收两个字节
+
+主机通过管道向 QEMU 的串口发原始字节。访客的 /init 独占输入，把
+/dev/ttyS0 设为 raw、关闭回显。启动提示发完后停一秒采样。其后到第二次
+读完为止，脚本一直没有向这个串口写数据。三次计数全部先存到内存里。
+
+模拟器报告的执行环境
+
+xPack QEMU emulator version 9.2.4
+OpenSBI v1.5.1
+Platform HART Count       : 1
+Domain0 Next Mode         : S-mode
+Boot HART ID              : 0
+GUEST kernel 6.12.119-0-lts
+
+访客从 /sys/firmware/devicetree/base/soc 读取了下列属性。od -An -tx1
+逐字节打印，每四个字节是一格，大端序。把 UART 的 interrupt-parent 与
+APLIC 的 phandle 对上，再用 APLIC 的 msi-parent 找到 S 态 IMSIC。
+
+DT serial@10000000 ns16550a
+interrupt-parent =  00 00 00 06
+interrupts =  00 00 00 0a 00 00 00 04
+DT interrupt-controller@d000000 qemu,aplic riscv,aplic
+phandle =  00 00 00 06
+msi-parent =  00 00 00 04
+DT interrupt-controller@28000000 qemu,imsics riscv,imsics
+phandle =  00 00 00 04
+interrupts-extended =  00 00 00 02 00 00 00 09
+riscv,num-ids =  00 00 00 ff
+
+内核启动日志（节选）
+
+[    0.562192] riscv-aplic d000000.interrupt-controller: 96 interrupts forwarded to MSI base 0x0000000028000000
+[    0.590322] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 11, base_baud = 230400) is a 16550A
+
+主机另外从 QEMU monitor 发了三条只读命令。采样点在 UART 已经打开、
+尚未发送 A 时。d000000 是 S 态 APLIC 的基址。
+
+    xp /1wx 0xd000000
+    xp /1wx 0xd000028
+    xp /1wx 0xd003028
+
+QEMU domaincfg 000000000d000000: 0x80000104
+QEMU sourcecfg[10] 000000000d000028: 0x00000006
+QEMU target[10] 000000000d003028: 0x00000002
+
+sourcecfg[10] 的模式 6 表示高电平有效。target[10] 的值 2 对应 hart
+索引 0、guest 索引 0、EIID 2。单看配置还不够，运行二检查了处理器实际
+领取到的值。
+
+先送 41，间隔约 0.5 秒再送 0d。每组下面两行分别摘自 /proc/interrupts
+和 /proc/tty/driver/serial。左栏 11 是 Linux IRQ，控制器名称后面的 10
+是 APLIC 的输入源号。
+
+IRQ_STAGE PRE
+ 11:         41  APLIC-MSI-d000000.interrupt-controller  10 Level   -fasteoi   ttyS0
+0: uart:16550A mmio:0x10000000 irq:11 tx:465 rx:0 RTS|CTS|DTR|DSR|CD
+IRQ_STAGE A
+ 11:         42  APLIC-MSI-d000000.interrupt-controller  10 Level   -fasteoi   ttyS0
+0: uart:16550A mmio:0x10000000 irq:11 tx:465 rx:1 RTS|CTS|DTR|DSR|CD
+IRQ_STAGE CR
+ 11:         43  APLIC-MSI-d000000.interrupt-controller  10 Level   -fasteoi   ttyS0
+0: uart:16550A mmio:0x10000000 irq:11 tx:465 rx:2 RTS|CTS|DTR|DSR|CD
+RX_A= 41 RX_CR= 0d
+
+两次输入各增加一次中断和一个 RX 字节，TX 始终是 465。机器重新启动时，
+先前打印启动提示造成的计数可以不同，复核时比较相邻两次的增量。
+
+运行二　观察同一内核的领取动作和驱动入口
+
+重启同一个镜像，以 nokaslr 关闭该次内核的地址随机化，用发行包配套
+的 System.map 找到符号。本次配置关闭了 FTRACE。这里的记录来自 QEMU
+的 GDB 接口。主机仍先发 A，稍后再发回车，下面是这两次接收期间的断点输出。
+
+imsic_handle_irq scause=0x8000000000000009
+kernel stopei claim returned 0x20002, EIID=2
+serial8250_interrupt virq=11
+uart_insert_char lsr=0x61 byte=0x41
+imsic_handle_irq scause=0x8000000000000009
+kernel stopei claim returned 0x20002, EIID=2
+serial8250_interrupt virq=11
+uart_insert_char lsr=0x61 byte=0xd
+
+imsic_handle_irq 入口读到 scause，最高位表示中断，低位 9 是 S 态外部
+中断。遇到内核自己的 csrrwi a5,stopei,0，断点停在下一条指令，读取
+已由硬件返回到 a5 的 0x20002，取 [26:16] 得到 EIID 2。调试器没有额外
+领取一次中断。随后在 serial8250_interrupt 入口读参数 a0，得到 11。
+uart_insert_char 的 a3 是交给 TTY 的字符。两次的字符分别是 A 和回车。
+本次记录的是软件和寄存器在这条路径上看见的结果。互连上 MSI 写入的
+总线波形还需要单独的跟踪手段。
+
+复查所需的公开材料
+
+xPack QEMU RISC-V 9.2.4-1（Linux x64 发行包），OpenSBI 用包内
+share/qemu/opensbi-riscv64-generic-fw_dynamic.bin。
+https://github.com/xpack-dev-tools/qemu-riscv-xpack/releases/tag/v9.2.4-1
+
+Alpine v3.22 的 riscv64 内核包 linux-lts-6.12.119-r0.apk 同时带
+boot/vmlinuz-lts、config-6.12.119-0-lts 和 System.map-6.12.119-0-lts。
+内核包 SHA-256 为 67b3561707d58bc7c2bacc0dd3dcfc72c4a10920d5324f3ca6717cf83e26acd6。
+https://dl-cdn.alpinelinux.org/alpine/v3.22/main/riscv64/linux-lts-6.12.119-r0.apk
+
+initramfs 只需一个可执行的 /init 和串口读写、挂载、采样工具。实验用
+Alpine busybox-static-1.37.0-r20.apk 内的 bin/busybox.static。
+https://dl-cdn.alpinelinux.org/alpine/v3.22/main/riscv64/busybox-static-1.37.0-r20.apk
+
+从已解包的 boot/vmlinuz-lts 生成 Image，将自己的 initramfs 命名为
+uart-init.cpio.gz。以下命令中的 OPENSBI 指向上面的固件文件。
+
+    gzip -dc boot/vmlinuz-lts > Image
+    qemu-system-riscv64 -M virt,aia=aplic-imsic -accel tcg -smp 1 -m 512 \
+      -bios "$OPENSBI" -kernel Image -initrd uart-init.cpio.gz \
+      -append 'console=ttyS0,115200n8 rdinit=/init nokaslr' \
+      -display none -monitor none -serial stdio -net none
+
+若要复查配置寄存器，在 QEMU 参数里加 -qmp unix:qmp.sock,server=on,wait=off，
+通过 QMP 的 human-monitor-command 执行前面的 xp 命令。调试那一轮另外
+指定 -gdb unix:gdb.sock,server=on,wait=off，由 gdb-multiarch 连接。
+
+/init 在挂好 devtmpfs、proc 和 sysfs 后，打开 /dev/ttyS0，让
+stty -F /dev/ttyS0 raw -echo min 1 time 0 生效。先存两份 /proc 文件，
+每次用 dd bs=1 count=1 读一个字节，再各存一次。主机等访客发出就绪
+提示、留出采样时间后，用二进制管道先后写入 0x41、0x0d。等两字节都
+读完再向串口打印结果，避免打印本身改变中间的计数。
+
+和本文一起提供的 guest-init.txt 就是上述两次运行使用的 /init。将它
+与 busybox-static-1.37.0-r20.apk 放到一个空的工作目录，在 Linux 主机
+执行以下命令，可生成启动参数所用的 uart-init.cpio.gz（需要 cpio 与 gzip）。
+
+    mkdir -p root/bin root/dev root/proc root/sys root/tmp
+    tar -xOzf busybox-static-1.37.0-r20.apk bin/busybox.static > root/bin/busybox
+    chmod 755 root/bin/busybox
+    for app in sh mount dmesg stty uname cat tr od sleep dd readlink grep head poweroff; do
+      ln -s busybox "root/bin/$app"
+    done
+    install -m 755 guest-init.txt root/init
+    (cd root && find . -print0 | cpio --null -o -H newc --owner=0:0) | gzip -1 > uart-init.cpio.gz
