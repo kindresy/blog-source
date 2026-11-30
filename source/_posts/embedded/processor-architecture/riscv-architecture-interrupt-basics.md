@@ -65,3 +65,5 @@ B 的 S 态入口先看到“外部中断”这个原因。内核从本 hart 的
 假设这次没有调度到别的任务，入口的返回路径恢复保存的寄存器，并执行 S 态的 trap 返回指令 `sret`。B 凭保存的地址和特权状态继续运行原来的 U 态程序，`t0` 还是先前的和。之后程序若去读串口，内核可以把缓冲区里的那个字节交给它。[RISC-V 特权架构中的 trap 返回](https://docs.riscv.org/reference/isa/v20260120/priv/machine.html)
 
 如果下次的问题变成“接收就绪了，为什么 B 迟迟没进处理函数”，再查输入线、路由、挂起位和使能位就有了顺序。进阶篇沿用同一组 7、B 和 42，逐段追这一次投递。[跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC](/2026/11/30/riscv-aia-interrupt-path/)
+
+想看真正运行的操作系统怎样找到串口驱动，可以换到 Zephyr 的 QEMU 板。那块板用传统 PLIC，串口仍然是同一个问题，这次可以一路读到驱动回调和线程里的回显代码。[跟读 Zephyr 的 RISC-V 串口中断软件栈](/2026/11/30/zephyr-riscv-uart-interrupt-stack/)

@@ -1,0 +1,33 @@
+Zephyr v4.2.0 / qemu_riscv64 / samples/drivers/uart/echo_bot
+Zephyr Git commit 413b789deb391d3a37d06b463288a5fe765ee57e
+QEMU 6.2.0，virt，单 hart，-bios none；ELF 为同一次构建。
+记录节选于 2026-11-30。UART trace 里的 addr 是 UART 模型的寄存器偏移。
+
+普通运行 / 主机输入与串口输出
+QEMU -> host b"Hello! I'm your echo bot.\r\nTell me something and press enter:\r\n"
+host -> QEMU 41 b'A'
+No UART output during 0.5 s after A
+host -> QEMU 0d b'\r'
+QEMU -> host b'Echo: A\r\n'
+PASS
+
+同次普通运行 / QEMU serial_write 和 serial_read 事件节选，保持先后顺序
+serial_write write addr 0x02 val 0x87
+serial_read read addr 0x02 val 0xcc
+serial_read read addr 0x05 val 0x61
+serial_read read addr 0x00 val 0x41
+serial_read read addr 0x05 val 0x60
+serial_read read addr 0x02 val 0xcc
+serial_read read addr 0x05 val 0x61
+serial_read read addr 0x00 val 0x0d
+serial_read read addr 0x05 val 0x60
+
+另一次 GDB 运行 / 相同的两个输入，依次命中断点
+PLIC entry mcause=0x800000000000000b mtvec=0x80000020
+NS16550 ISR, PLIC saved source: 10
+echo_bot serial_cb: pc=0x800003b0 mcause=0x800000000000000b
+buffer on callback entry: used=0 first=0
+PLIC entry mcause=0x800000000000000b mtvec=0x80000020
+NS16550 ISR, PLIC saved source: 10
+echo_bot serial_cb: pc=0x800003b0 mcause=0x800000000000000b
+buffer on callback entry: used=1 first=0x41

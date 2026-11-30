@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="684" viewBox="0 0 456 684" role="img" aria-labelledby="t d">
+  <title id="t">从 RISC-V 外部中断入口到 Zephyr 的回显线程</title>
+  <desc id="d">NS16550 向 PLIC 报告源 10。hart 0 看到机器态外部中断 11。Zephyr 一级表槽 11 调用 PLIC 驱动，claim 值 10 选中二级表的串口 ISR，对应本构建的全局槽 22。应用回调读取字符。遇到行结束符后，应用把整行送入消息队列，主线程取出并输出。</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#306970"/></marker>
+    <style>
+      text {font-family:system-ui,sans-serif;fill:#183a40}
+      .h {font-size:21px;font-weight:bold}
+      .b {font-size:17px}
+      .box {fill:#fff;stroke:#80a5a3;stroke-width:1.5}
+      .link {fill:none;stroke:#306970;stroke-width:2;marker-end:url(#tip)}
+    </style>
+  </defs>
+  <rect width="456" height="684" rx="14" fill="#f6f5ee"/>
+  <text x="22" y="34" class="h">通知先到 hart，字符还留在 UART</text>
+  <rect x="18" y="52" width="420" height="74" rx="8" class="box"/>
+  <text x="34" y="82" class="h">① 串口发起请求</text>
+  <text x="34" y="110" class="b">UART 接 PLIC 的输入线 10，数据留在 FIFO。</text>
+  <path d="M225 127v22" class="link"/>
+  <rect x="18" y="152" width="420" height="73" rx="8" class="box"/>
+  <text x="34" y="182" class="h">② hart 0 进入机器态 trap</text>
+  <text x="34" y="209" class="b">mcause 的原因码 11 → 软件 ISR 表的槽 11。</text>
+  <path d="M225 226v22" class="link"/>
+  <rect x="18" y="251" width="420" height="73" rx="8" class="box"/>
+  <text x="34" y="280" class="h">③ PLIC 驱动领取来源</text>
+  <text x="34" y="308" class="b">claim 返回 10 → 子表下标 10（全局槽 22）。</text>
+  <path d="M225 325v22" class="link"/>
+  <rect x="18" y="350" width="420" height="92" rx="8" class="box"/>
+  <text x="34" y="380" class="h">④ 串口驱动调用应用回调</text>
+  <text x="34" y="406" class="b">serial_cb 检查 UART 的接收原因，读 FIFO。</text>
+  <text x="34" y="429" class="b">遇到行结束符才把非空的整行交给消息队列。</text>
+  <path d="M225 443v22" class="link"/>
+  <rect x="18" y="468" width="420" height="73" rx="8" class="box"/>
+  <text x="34" y="497" class="h">⑤ 中断返回</text>
+  <text x="34" y="525" class="b">回调和驱动返回，PLIC 驱动写回 10 完成处理。</text>
+  <path d="M225 542v22" class="link"/>
+  <rect x="18" y="567" width="420" height="96" rx="8" fill="#fff2d9" stroke="#ab7c46"/>
+  <text x="34" y="597" class="h">⑥ 线程取到一行，才能回显</text>
+  <text x="34" y="623" class="b">main 从 uart_msgq 取数据。</text>
+  <text x="34" y="646" class="b">uart_poll_out 逐字符发送，包括前缀 Echo:。</text>
+</svg>
