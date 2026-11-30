@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="550" viewBox="0 0 540 550" role="img" aria-labelledby="title description">
+  <title id="title">一条 UART 中断和一条 IPI 怎样送到 hart B</title>
+  <desc id="description">左路是 UART 经 APLIC 将输入 7 转为 MSI 42。右路是 hart A 直接写入 IPI 标识 23。两路都指向 hart B 的 S 态中断文件，按各自的使能和优先级投递。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#2a5265"/></marker>
+    <style>
+      .title { font: 700 22px system-ui, 'Noto Sans CJK SC', sans-serif; fill: #16364d }
+      .body { font: 17px system-ui, 'Noto Sans CJK SC', sans-serif; fill: #304f60 }
+      .wire { fill: none; stroke: #2a5265; stroke-width: 2.5; marker-end: url(#arrow) }
+      .left { fill: #e3f2f5; stroke: #468297; stroke-width: 2 }
+      .right { fill: #f5edde; stroke: #9b7844; stroke-width: 2 }
+      .sink { fill: #e7eff6; stroke: #52718b; stroke-width: 2 }
+    </style>
+  </defs>
+  <rect width="540" height="550" rx="16" fill="#f8fafb"/>
+  <g text-anchor="middle">
+    <rect class="left" x="22" y="24" width="235" height="72" rx="11"/>
+    <text class="title" x="139" y="55">UART</text>
+    <text class="body" x="139" y="80">接收数据就绪</text>
+    <path class="wire" d="M139 96v57"/>
+    <text class="body" x="197" y="131">中断线</text>
+    <rect class="left" x="22" y="156" width="235" height="72" rx="11"/>
+    <text class="title" x="139" y="187">APLIC</text>
+    <text class="body" x="139" y="212">source 7 · S 态域</text>
+    <rect class="right" x="287" y="156" width="231" height="72" rx="11"/>
+    <text class="title" x="402" y="187">hart A</text>
+    <text class="body" x="402" y="212">发起核间通知</text>
+    <path class="wire" d="M139 228v80"/>
+    <text class="body" x="196" y="271">MSI 42</text>
+    <path class="wire" d="M402 228v80"/>
+    <text class="body" x="455" y="271">IPI 23</text>
+    <rect class="sink" x="39" y="312" width="462" height="95" rx="12"/>
+    <text class="title" x="270" y="350">hart B · IMSIC 的 S 态文件</text>
+    <text class="body" x="270" y="381">按标识记录 pending、enable</text>
+    <path class="wire" d="M270 407v45"/>
+    <rect class="sink" x="74" y="456" width="392" height="72" rx="11"/>
+    <text class="title" x="270" y="487">hart B 的 S 态处理程序</text>
+    <text class="body" x="270" y="512">领取 EIID，分派给对应的处理函数</text>
+  </g>
+</svg>

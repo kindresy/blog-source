@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 320" role="img" aria-labelledby="t d">
+<title id="t">双口单机 RoCE 实验中的一笔数据传输</title><desc id="d">同一张 P4 的源缓冲区由网卡读出，经端口一、环回线缆和端口二，到达同一张卡的目的显存。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="m0 0 10 5-10 5z" fill="#355875"/></marker></defs>
+<rect x="1" y="1" width="548" height="318" rx="15" fill="#f7fafb" stroke="#adc5ca"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#213d51">
+<rect x="30" y="19" width="490" height="78" rx="10" fill="#e3efe9" stroke="#80a89a"/>
+<text x="275" y="45" font-size="18">同一张 Tesla P4 显卡</text>
+<text x="140" y="77" font-size="21">源缓冲区</text><text x="410" y="77" font-size="21">目的缓冲区</text>
+<rect x="40" y="133" width="470" height="40" rx="8" fill="#e7e8f0" stroke="#9a9fb4"/>
+<text x="275" y="159" font-size="20">共享 PCIe 交换芯片</text>
+<rect x="30" y="211" width="490" height="50" rx="10" fill="#dcecf7" stroke="#7d9fb5"/>
+<text x="140" y="243" font-size="19">网卡 · 端口 1</text><text x="410" y="243" font-size="19">网卡 · 端口 2</text>
+<g fill="none" stroke="#355875" stroke-width="2.5" marker-end="url(#a)"><path d="M140 98v32"/><path d="M140 174v33"/><path d="M410 210v-34"/><path d="M410 131V101"/><path d="M140 262v26h270v-23"/></g>
+<text x="275" y="296" font-size="18" stroke="#f7fafb" stroke-width="8" paint-order="stroke">RoCE 线缆</text>
+</g></svg>

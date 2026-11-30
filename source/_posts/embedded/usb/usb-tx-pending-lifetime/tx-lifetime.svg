@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 425" width="580" height="425" role="img" aria-labelledby="title desc">
+  <title id="title">同一笔 USB 发送的两段生命周期</title>
+  <desc id="desc">按时间从上到下，句柄活动记录从请求创建一直延续到最终归还，通道 pending 从提交前持续到工作项摘除。URB 回调返回后，软件仍需交付结果。</desc>
+  <rect width="580" height="425" fill="#fbfaf6" rx="12"/>
+  <g font-family="system-ui, sans-serif" fill="#253944">
+    <text x="26" y="38" font-size="23" font-weight="700">一次发送的生命周期</text>
+    <text x="26" y="70" font-size="17">时间从上至下</text>
+    <text x="374" y="83" text-anchor="middle" font-size="15">通道 pending</text>
+    <text x="492" y="83" text-anchor="middle" font-size="15">句柄 active</text>
+    <g stroke="#dce3de" stroke-width="1">
+      <path d="M25 108 H552 M25 162 H552 M25 216 H552 M25 270 H552 M25 324 H552 M25 378 H552"/>
+    </g>
+    <path d="M492 108 V378" stroke="#35635c" stroke-width="12" stroke-linecap="round"/>
+    <path d="M374 162 V270" stroke="#ac592c" stroke-width="12" stroke-linecap="round"/>
+    <g stroke="white" stroke-width="2">
+      <circle cx="374" cy="162" r="5" fill="#ac592c"/><circle cx="374" cy="270" r="5" fill="#ac592c"/>
+      <circle cx="492" cy="108" r="5" fill="#35635c"/><circle cx="492" cy="378" r="5" fill="#35635c"/>
+    </g>
+    <g font-size="18">
+      <text x="27" y="103">创建请求，记下所属句柄</text>
+      <text x="27" y="157">进入 pending，提交 URB</text>
+      <text x="27" y="211">URB 回调排入工作项</text>
+      <text x="27" y="265">工作项摘除 pending 节点</text>
+      <text x="27" y="319">结果交给事件或同步等待者</text>
+      <text x="27" y="373">最后一个引用归还，注销请求</text>
+    </g>
+  </g>
+</svg>

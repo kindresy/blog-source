@@ -4,8 +4,8 @@ This repository is the Hexo source repository for the blog. It is used for writi
 
 ## 文章分类与标签
 
-- 嵌入式开发：I3C、MCTP 与 PLDM、PCIe、I2C、DMA、SD。
-- AI：Claude Code、OpenClaw。
+- 嵌入式开发：I3C、MCTP 与 PLDM、PCIe、I2C、DMA、SD、SPI、USB、AVSBus 与电源管理、处理器架构、GPU 通信。
+- AI：Claude Code、OpenClaw、工程实践。
 - 生活记录：身心与状态、旅行与见闻。
 
 完整分类树在 `tools/taxonomy.js` 中维护，博客分类首页自动按该树展示层级和文章数量。Front Matter 的 `categories` 数组按从一级分类到末级方向填写，例如 `[嵌入式开发, MCTP 与 PLDM, 移植与回归]` 或 `[生活记录, 身心与状态]`。新增分类时，同时为 `_config.yml` 的 `category_map` 配置稳定的英文路径。

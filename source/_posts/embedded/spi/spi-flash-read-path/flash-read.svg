@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 440" width="454" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">同样读 16 B，地址有两种走法</title>
+  <desc id="desc">以 2048 字节为一页主数据，NAND 分别选择行和列。每次状态轮询也是单独事务。</desc>
+  <rect width="454" height="440" rx="16" fill="#f5f3ec" />
+  <text x="18" y="33" fill="#153b3b" font-size="22" font-weight="700" font-family="sans-serif">同样读 16 B，地址有两种走法</text>
+  <rect x="17" y="52" width="420" height="76" rx="8" fill="#ffffff" stroke="#ac7441" stroke-width="1.5" />
+  <text x="31" y="81" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">NOR · 一次普通读</text>
+  <text x="31" y="108" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">CS 有效：读命令 → 字节地址 0x1428 → 数据</text>
+  <rect x="17" y="148" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="177" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">NAND · 装入页号 2</text>
+  <text x="31" y="204" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">CS 有效：装页命令 → 行地址 2，然后释放 CS。</text>
+  <path d="M226 225 v16 m-5 -5 l5 5 5 -5" fill="none" stroke="#286368" stroke-width="2" />
+  <rect x="17" y="244" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="273" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">NAND · 查看状态</text>
+  <text x="31" y="300" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">轮询 busy 位，等页号 2 进入芯片的页缓存。</text>
+  <path d="M226 321 v16 m-5 -5 l5 5 5 -5" fill="none" stroke="#286368" stroke-width="2" />
+  <rect x="17" y="340" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="369" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">NAND · 从缓存取出 16 B</text>
+  <text x="31" y="396" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">发读缓存命令、列地址 0x428、所需时钟，收数。</text>
+</svg>

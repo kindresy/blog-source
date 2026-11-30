@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 305" role="img" aria-labelledby="t d">
+<title id="t">CPU 与仿真器从不同入口访问同一 SRAM 数据单元</title>
+<desc id="d">左边 CPU 平时经过 L1D、L2 与互连，右边仿真器直接改写 SRAM。实验用不同的数据判断 CPU 看到哪一个版本。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="m0 0 10 5-10 5z" fill="#355875"/></marker></defs>
+<rect x="1" y="1" width="548" height="303" rx="15" fill="#f7fafb" stroke="#adc5ca"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#213d51">
+<rect x="30" y="23" width="190" height="48" rx="9" fill="#dcecf7"/><text x="125" y="55" font-size="22">CPU 执行 load</text>
+<rect x="306" y="23" width="214" height="48" rx="9" fill="#e5f0e9"/><text x="413" y="55" font-size="22">仿真器写数据</text>
+<g fill="none" stroke="#355875" stroke-width="2.5" marker-end="url(#a)"><path d="M125 72v29"/><path d="M125 153v31"/><path d="M125 219v24h63"/><path d="M413 72v171h-51"/></g>
+<rect x="30" y="104" width="190" height="47" rx="9" fill="#dcecf7"/><text x="125" y="134" font-size="21">L1D / L2</text>
+<text x="125" y="209" font-size="20">片上互连</text>
+<text x="410" y="143" font-size="18" stroke="#f7fafb" stroke-width="7" paint-order="stroke">直接改存储模型</text>
+<rect x="192" y="219" width="166" height="49" rx="9" fill="#edf0d7" stroke="#8a9966"/><text x="275" y="249" font-size="20">SRAM 数据单元</text>
+<text x="275" y="287" font-size="14">另设 READY / ACK 状态字，协调两端访问时刻</text>
+</g></svg>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 440" width="454" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">tag 3 的提交与回收</title>
+  <desc id="desc">箭头依次经过主机内存、控制器、卡和主机中断处理。</desc>
+  <rect width="454" height="440" rx="16" fill="#f5f3ec" />
+  <text x="18" y="33" fill="#153b3b" font-size="22" font-weight="700" font-family="sans-serif">tag 3 的提交与回收</text>
+  <rect x="17" y="52" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="81" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">主机内存 · 槽位 3</text>
+  <text x="31" y="108" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">任务描述符给出块地址、块数和方向。</text>
+  <path d="M226 129 v16 m-5 -5 l5 5 5 -5" fill="none" stroke="#286368" stroke-width="2" />
+  <rect x="17" y="148" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="177" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">控制器 · 门铃</text>
+  <text x="31" y="204" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">驱动写 CQTDBR 的 bit 3，CQE 取描述符。</text>
+  <path d="M226 225 v16 m-5 -5 l5 5 5 -5" fill="none" stroke="#286368" stroke-width="2" />
+  <rect x="17" y="244" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="273" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">卡与总线 · 队列和数据</text>
+  <text x="31" y="300" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">设备侧排队，执行这笔写入并结束传输。</text>
+  <path d="M226 321 v16 m-5 -5 l5 5 5 -5" fill="none" stroke="#286368" stroke-width="2" />
+  <rect x="17" y="340" width="420" height="76" rx="8" fill="#ffffff" stroke="#286368" stroke-width="1.5" />
+  <text x="31" y="369" fill="#153b3b" font-size="19" font-weight="700" font-family="sans-serif">主机中断 · 完成通知</text>
+  <text x="31" y="396" fill="#33444a" font-size="16" font-weight="400" font-family="sans-serif">驱动读 CQTCN，按 bit 3 找回原请求。</text>
+</svg>

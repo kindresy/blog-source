@@ -28,13 +28,19 @@
 ├── DMA
 │   ├── AXIDMA 硬件与裸机
 │   └── Linux DMAEngine
-└── SD
+├── SD
+├── SPI
+├── USB
+├── AVSBus 与电源管理
+├── 处理器架构
+└── GPU 通信
 AI
 ├── Claude Code
 │   ├── 核心概念
 │   ├── 技能与插件
 │   └── 使用排障
-└── OpenClaw
+├── OpenClaw
+└── 工程实践
 生活记录
 ├── 身心与状态
 └── 旅行与见闻

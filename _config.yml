@@ -76,9 +76,15 @@ category_map:
   MCTP 与 PLDM: mctp-pldm
   DMA: dma
   SD: sd
+  SPI: spi
+  USB: usb
+  AVSBus 与电源管理: power-management
+  处理器架构: processor-architecture
+  GPU 通信: gpu-communication
   AI: AI
   Claude Code: claude-code
   OpenClaw: openclaw
+  工程实践: engineering-practice
   生活记录: life-record
   协议基础: protocol-basics
   控制器与裸机开发: controller-baremetal

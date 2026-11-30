@@ -8,11 +8,17 @@ const categories = {
     PCIe: { '基础架构': null, '枚举与系统流程': null, '驱动实例': null, 'Endpoint 固件': null },
     I2C: { '协议与时序': null, '控制器与驱动': null },
     DMA: { 'AXIDMA 硬件与裸机': null, 'Linux DMAEngine': null },
-    SD: null
+    SD: null,
+    SPI: null,
+    USB: null,
+    'AVSBus 与电源管理': null,
+    '处理器架构': null,
+    'GPU 通信': null
   },
   AI: {
     'Claude Code': { '核心概念': null, '技能与插件': null, '使用排障': null },
-    OpenClaw: null
+    OpenClaw: null,
+    '工程实践': null
   },
   '生活记录': { '身心与状态': null, '旅行与见闻': null }
 };
