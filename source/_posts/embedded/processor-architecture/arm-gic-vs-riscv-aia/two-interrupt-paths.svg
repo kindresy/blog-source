@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="662" viewBox="0 0 440 662" role="img" aria-labelledby="title desc">
+  <title id="title">UART 与网卡中断在 Arm GIC 和 RISC-V AIA 上的两条处理路径</title>
+  <desc id="desc">左列 Arm，右列 RISC-V。UART 的 SPI 40 路由给 PE B；APLIC 输入 7 被转换为 hart B 的 S 态 IMSIC 文件中标识 42。网卡原生 MSI 经 ITS 翻译为物理 LPI 8192，或经平台 MSI 路径送入 IMSIC 文件，标识 43。</desc>
+  <defs>
+    <marker id="arm-arrow" viewBox="0 0 10 10" markerWidth="4" markerHeight="4" refX="8" refY="5" orient="auto"><path d="M0 0 9 5 0 10z" fill="#23645e"/></marker>
+    <marker id="rv-arrow" viewBox="0 0 10 10" markerWidth="4" markerHeight="4" refX="8" refY="5" orient="auto"><path d="M0 0 9 5 0 10z" fill="#855430"/></marker>
+    <style>
+      text{font-family:system-ui,"Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#1c3240}
+      .col{font-weight:700;font-size:21px;fill:white}
+      .section{font-size:19px;font-weight:650}
+      .block{font-size:18px;font-weight:650}
+      .line{font-size:16px}
+      .arm{fill:#e2f1ed;stroke:#77a59d}
+      .rv{fill:#fff0df;stroke:#bb9874}
+      .patha{stroke:#23645e;stroke-width:2.5;marker-end:url(#arm-arrow)}
+      .pathr{stroke:#855430;stroke-width:2.5;marker-end:url(#rv-arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="438" height="660" rx="14" fill="#faf9f5" stroke="#c7cec9"/>
+  <rect x="12" y="12" width="202" height="43" rx="8" fill="#265c58"/>
+  <rect x="226" y="12" width="202" height="43" rx="8" fill="#795135"/>
+  <text x="113" y="41" class="col">Arm GIC</text><text x="327" y="41" class="col">RISC-V AIA</text>
+
+  <text x="220" y="88" class="section">UART 收到 A，拉高中断线</text>
+  <rect x="12" y="106" width="202" height="58" rx="8" class="arm"/>
+  <text x="113" y="130" class="block">SPI · INTID 40</text><text x="113" y="152" class="line">Distributor 选择 PE B</text>
+  <rect x="226" y="106" width="202" height="58" rx="8" class="rv"/>
+  <text x="327" y="130" class="block">APLIC · source 7</text><text x="327" y="152" class="line">目标为 B 的 S 态文件</text>
+  <path class="patha" d="M113 165v22"/><path class="pathr" d="M327 165v22"/>
+  <rect x="12" y="191" width="202" height="58" rx="8" class="arm"/>
+  <text x="113" y="215" class="block">PE B 接受 IRQ</text><text x="113" y="237" class="line">IAR1 确认 40</text>
+  <rect x="226" y="191" width="202" height="58" rx="8" class="rv"/>
+  <text x="327" y="215" class="block">IMSIC 收到 MSI</text><text x="327" y="237" class="line">stopei 领取 EIID 42</text>
+  <path class="patha" d="M113 250v18"/><path class="pathr" d="M327 250v18"/>
+  <rect x="12" y="272" width="416" height="43" rx="8" fill="#e7e9e2"/>
+  <text x="220" y="299" class="line">UART 驱动读 FIFO，取得字节 0x41</text>
+
+  <line x1="18" y1="337" x2="422" y2="337" stroke="#c5ccc6"/>
+  <text x="220" y="368" class="section">网卡 RX 队列通过 MSI-X 通知</text>
+  <rect x="12" y="385" width="202" height="62" rx="8" class="arm"/>
+  <text x="113" y="409" class="block">ITS 接收消息</text><text x="113" y="432" class="line">DeviceID + EventID 5</text>
+  <rect x="226" y="385" width="202" height="62" rx="8" class="rv"/>
+  <text x="327" y="409" class="block">平台传递 MSI</text><text x="327" y="432" class="line">可经 IOMMU 地址翻译</text>
+  <path class="patha" d="M113 448v21"/><path class="pathr" d="M327 448v21"/>
+  <rect x="12" y="473" width="202" height="63" rx="8" class="arm"/>
+  <text x="113" y="497" class="block">物理 LPI 8192</text><text x="113" y="520" class="line">映射至 B 的 Redistributor</text>
+  <rect x="226" y="473" width="202" height="63" rx="8" class="rv"/>
+  <text x="327" y="497" class="block">IMSIC · EIID 43</text><text x="327" y="520" class="line">地址选 B 的 S 态文件</text>
+  <path class="patha" d="M113 537v21"/><path class="pathr" d="M327 537v21"/>
+  <rect x="12" y="562" width="202" height="57" rx="8" class="arm"/>
+  <text x="113" y="587" class="block">PE B 确认 8192</text><text x="113" y="609" class="line">转入网卡驱动</text>
+  <rect x="226" y="562" width="202" height="57" rx="8" class="rv"/>
+  <text x="327" y="587" class="block">hart B 领取 43</text><text x="327" y="609" class="line">转入网卡驱动</text>
+  <text x="220" y="646" class="line">示例编号，仅表示本次配置。</text>
+</svg>

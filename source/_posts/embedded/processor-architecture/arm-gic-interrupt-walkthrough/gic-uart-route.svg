@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 388" role="img" aria-labelledby="t d">
+<title id="t">UART 电平中断 40 到 PE B 的路线</title><desc id="d">收到的数据 0x41 留在 UART，GIC Distributor 向 B 路由编号 40。B 应答后，驱动从 UART 读取实际字节。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="m0 0 10 5-10 5z" fill="#38536b"/></marker></defs>
+<rect x="1" y="1" width="488" height="386" rx="14" fill="#f8fafb" stroke="#bad0d5"/>
+<g font-family="sans-serif" fill="#18364b" text-anchor="middle">
+<rect x="54" y="17" width="382" height="60" rx="9" fill="#dceff0" stroke="#81acad"/>
+<text x="245" y="42" font-size="19" font-weight="bold">UART 接收 FIFO</text>
+<text x="245" y="64" font-size="15">字符 A（0x41）在这里等待读取</text>
+<path d="M135 78v47" stroke="#38536b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="249" y="106" font-size="15">非空条件使中断线保持有效</text>
+<rect x="54" y="130" width="382" height="61" rx="9" fill="#e2ebf7" stroke="#8ba7bf"/>
+<text x="245" y="155" font-size="19" font-weight="bold">GICD 记录 SPI 40 pending</text>
+<text x="245" y="178" font-size="15">按 40 的路由配置选择 PE B</text>
+<path d="M135 192v41" stroke="#38536b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="266" y="218" font-size="15">优先级与屏蔽条件允许递交</text>
+<rect x="54" y="238" width="382" height="61" rx="9" fill="#e6efdf" stroke="#94a880"/>
+<text x="245" y="263" font-size="19" font-weight="bold">PE B 进入 IRQ 入口</text>
+<text x="245" y="285" font-size="15">通过 CPU 接口应答，读回 INTID 40</text>
+<path d="M135 300v38" stroke="#38536b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="261" y="323" font-size="15">内核按编号找到串口处理函数</text>
+<text x="245" y="363" font-size="18" font-weight="bold">UART 驱动从 FIFO 取走 0x41</text>
+</g></svg>

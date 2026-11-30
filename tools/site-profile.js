@@ -12,7 +12,7 @@ module.exports = {
     { name: 'SPI', mark: 'SPI', description: '沿片选、时钟和 FIFO 追踪一次 Flash 读取。', order: ['spi-flash-read-path'] },
     { name: 'USB', mark: 'USB', description: '从主机的下载进度追到板端交接，再看驱动怎样收尾。', order: ['usb-download-bl2-handoff', 'usb-tx-pending-lifetime'] },
     { name: 'AVSBus 与电源管理', mark: 'AVS', description: '拆开调压器的响应帧，把读回值与总线校验对上。', order: ['avsbus-status-crc'] },
-    { name: '处理器架构', mark: 'CPU', description: '跟踪外设中断如何到达 CPU，用 SRAM 对照实验观察缓存。', order: ['riscv-aia-interrupt-path', 'cache-admission-sram-observation'] },
+    { name: '处理器架构', mark: 'CPU', description: '从串口收到一个字节开始，分别走一遍 RISC-V 和 Arm 的中断路径。另有一组 SRAM 实验，记录打开与关闭缓存后 CPU 读到了什么。', order: ['riscv-architecture-interrupt-basics', 'riscv-aia-interrupt-path', 'arm-gic-interrupt-walkthrough', 'arm-gic-vs-riscv-aia', 'cache-admission-sram-observation'] },
     { name: 'GPU 通信', mark: 'GPU', description: '核对网卡与显存之间的数据，记录多设备通信调试。', order: ['roce-gpu-data-verification'] },
     { name: '工程实践', mark: 'AI', description: '记录怎样借助 AI 工具读异常现场、组织实验和核对证据。', order: ['agent-dma-exception-evidence'] },
     { name: 'AI', mark: 'AI', description: '记录 AI 工具的概念、技能配置与使用中的问题。', order: [] },

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 380" role="img" aria-labelledby="t d">
+<title id="t">MSI 经 ITS 翻译到 PE B 的物理 LPI</title><desc id="d">PCIe 设备发出 MSI 内存写，ITS 根据 DeviceID 找设备表项、再按 EventID 翻译到物理 LPI 8192，collection 标识通往 PE B 的目标 Redistributor。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="m0 0 10 5-10 5z" fill="#38536b"/></marker></defs>
+<rect x="1" y="1" width="488" height="378" rx="14" fill="#f8fafb" stroke="#bad0d5"/>
+<g font-family="sans-serif" fill="#18364b" text-anchor="middle">
+<rect x="32" y="18" width="426" height="52" rx="9" fill="#dceff0" stroke="#81acad"/>
+<text x="245" y="51" font-size="19" font-weight="bold">PCIe 网卡提交一笔 MSI 写</text>
+<g fill="none" stroke="#38536b" stroke-width="2" marker-end="url(#arrow)"><path d="M135 71v30"/><path d="M355 71v30"/></g>
+<rect x="32" y="106" width="207" height="67" rx="9" fill="#e2ebf7" stroke="#8ba7bf"/>
+<rect x="251" y="106" width="207" height="67" rx="9" fill="#e2ebf7" stroke="#8ba7bf"/>
+<text x="135" y="135" font-size="20" font-weight="bold">DeviceID</text><text x="135" y="157" font-size="15">平台提供的设备身份</text>
+<text x="355" y="135" font-size="20" font-weight="bold">EventID</text><text x="355" y="157" font-size="15">设备写入的事件号</text>
+<g stroke="#38536b" stroke-width="2.2" fill="none"><path d="M135 174v17h220v-17"/><path d="M245 191v22" marker-end="url(#arrow)"/></g>
+<rect x="32" y="218" width="426" height="67" rx="9" fill="#e7e9f1" stroke="#9da5c0"/>
+<text x="245" y="245" font-size="19" font-weight="bold">ITS 取出预先建立的映射</text>
+<text x="245" y="269" font-size="15">示例结果：INTID 8192，collection 指向 B</text>
+<path d="M135 286v35" stroke="#38536b" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="32" y="328" width="426" height="37" rx="8" fill="#e6efdf" stroke="#94a880"/>
+<text x="245" y="353" font-size="17">B 的 GICR → CPU 接口 → PE B 应答</text></g></svg>
