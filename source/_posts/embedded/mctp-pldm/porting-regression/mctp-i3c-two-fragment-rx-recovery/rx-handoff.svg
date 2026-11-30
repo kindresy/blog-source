@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="652" viewBox="0 0 400 652" role="img" aria-labelledby="title desc">
+  <title id="title">首片 69 B 已读完，尾片描述稍晚到</title>
+  <desc id="desc">阶段 B 与阶段 C 是两次独立的运行。两次在首片满足完成条件时都先看到 RX 一字、Response 零条。旧版立即返回协议错误，随后两字和一条描述留在队列。修复版有时限地等描述，随后看到 RX 两字和 Response 一条，收尾成功，继续处理尾片。Response 是硬件提供的接收描述。本图按日志和记录归纳，不是同一时基采集的波形。</desc>
+  <style>
+    text { font-family:system-ui,"Noto Sans CJK SC",sans-serif; fill:#20373b }
+    .title { font-size:23px; font-weight:700 }
+    .heading { font-size:19px; font-weight:700 }
+    .line { font-size:17px }
+    .detail { font-size:16px }
+  </style>
+  <rect width="400" height="652" fill="#f7f6f0" rx="13"/>
+  <text x="20" y="38" class="title">首片读完，尾片的描述还没到</text>
+  <text x="20" y="66" class="detail">两轮 EMU 接收记录示意，非同步波形。</text>
+
+  <rect x="16" y="88" width="368" height="126" rx="10" fill="#e7eeef" stroke="#88a0a4"/>
+  <text x="32" y="118" class="heading">两次运行都看到过这一刻</text>
+  <text x="32" y="146" class="line">首片 69 B 已读完，完成条件已满足。</text>
+  <text x="32" y="174" class="line">RX 有 1 个字，Response 有 0 条。</text>
+  <text x="32" y="199" class="detail">Response 是硬件写给驱动的接收描述。</text>
+
+  <rect x="16" y="234" width="368" height="174" rx="10" fill="#fff2e9" stroke="#bb8a6b"/>
+  <text x="32" y="265" class="heading" style="fill:#79472d">B · 旧驱动立即报错</text>
+  <path d="M35 288v82" fill="none" stroke="#b17959" stroke-width="2"/>
+  <circle cx="35" cy="291" r="4.5" fill="#995d3f"/>
+  <circle cx="35" cy="348" r="4.5" fill="#995d3f"/>
+  <text x="51" y="297" class="line">没看见描述，直接返回 -EPROTO。</text>
+  <text x="51" y="323" class="detail">驱动退出，接收状态停在 FAULT。</text>
+  <text x="51" y="354" class="line">稍后，RX 有 2 个字，Response 有 1 条。</text>
+  <text x="51" y="383" class="detail">尾片数据和描述都到了，却没人再读。</text>
+
+  <rect x="16" y="429" width="368" height="194" rx="10" fill="#e9f4ed" stroke="#729a86"/>
+  <text x="32" y="460" class="heading" style="fill:#265a49">C · 修复后给描述留出等待时间</text>
+  <path d="M35 484v103" fill="none" stroke="#759e89" stroke-width="2"/>
+  <circle cx="35" cy="487" r="4.5" fill="#426b58"/>
+  <circle cx="35" cy="544" r="4.5" fill="#426b58"/>
+  <text x="51" y="493" class="line">没看见描述，在时限内继续等。</text>
+  <text x="51" y="519" class="detail">waited_response=1 记录了这次等待。</text>
+  <text x="51" y="550" class="line">随后，RX 有 2 个字，Response 有 1 条。</text>
+  <text x="51" y="578" class="detail">finish_ret=0，首片顺利收尾。</text>
+  <text x="51" y="602" class="detail">驱动继续处理尾片，最终交付 65 B。</text>
+</svg>

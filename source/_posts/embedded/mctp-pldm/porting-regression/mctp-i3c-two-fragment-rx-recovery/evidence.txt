@@ -1,0 +1,86 @@
+2026-11-30　MCTP over I3C 连续两片接收　证据索引
+
+一、Host 实际运行材料
+
+Host 为 i.MX93，Linux 6.6.36-slim-mctp。以下三包的 SHA-256 在归档机上重新计算；日志行取自各包的 board/length-61.log、board/exit-code.txt 和 board/kernel-new.log。时间采用当日归档机北京时间。板端墙钟与归档日期不一致。
+
+另两份只做枚举配置的目录是 enum-config-only-20261130-170550 和 enum-config-only-20261130-201621。当天在两个准备阶段均先确认 mctpi3c0 空闲，未发业务包。
+
+共同配置见 21:26 轮 board/configuration.log / configuration.txt。设置 network 1、MTU 68、本端 EID 8、EID 9 路由及其 PID 邻居，mctp-i3c 绑定。板端调用 observe-tx.py 61，内核自动分片。下面保留网络层抓包和实际成功计数，字节计数不含 PEC。
+
+two-fragments-only-20261130-171540.tar.gz
+SHA-256  d031f13c200db0f81c9243145f8a2a7ffca692d362690011f48f4aaad8ff99a5
+echo_request_exit=124
+HOST_CAPTURE_OBSERVATION_GAP_US=361.255
+TIMING_SCOPE=userspace packet-capture observations; not wire STOP-to-START
+COUNTER_DELTAS {'tx_packets': 1, 'tx_bytes': 68, 'tx_errors': 1, 'tx_dropped': 0, 'rx_packets': 0, 'rx_errors': 0, 'rx_crc_errors': 0, 'rx_length_errors': 0, 'rx_dropped': 0}
+FRAGMENT index=0 mctp_len=68 i3c_len_with_pec=69 flags=0x88
+FRAGMENT index=1 mctp_len=5 i3c_len_with_pec=6 flags=0x58
+Driver successful-transfer counters do not match capture
+TEST_EXIT=1
+RUN_EXIT=1
+[345423.419104] silvaco-i3c-master 44330000.i3c-master: I3C XFER cmd=1 addr=0x44/W stage=address-nack rc=-6 stop_rc=0 status=0x9223 err=0x4 stop_status=0x1200 stop_err=0x0
+
+two-fragments-only-20261130-203556.tar.gz
+SHA-256  a984d94845a3f1c55921e3c48a472cb3ff9059355dac492733849e0a89504bf3
+echo_request_exit=124
+HOST_CAPTURE_OBSERVATION_GAP_US=342.713
+TIMING_SCOPE=userspace packet-capture observations; not wire STOP-to-START
+COUNTER_DELTAS {'tx_packets': 2, 'tx_bytes': 73, 'tx_errors': 0, 'tx_dropped': 0, 'rx_packets': 0, 'rx_errors': 0, 'rx_crc_errors': 0, 'rx_length_errors': 0, 'rx_dropped': 0}
+FRAGMENT index=0 mctp_len=68 i3c_len_with_pec=69 flags=0x88
+FRAGMENT index=1 mctp_len=5 i3c_len_with_pec=6 flags=0x58
+HOST_I3C_TX_PASS
+TEST_EXIT=0
+RUN_EXIT=0
+本轮业务发送期间的 kernel-new.log 为空。
+
+enum-two-fragments-20261130-212614.tar.gz
+SHA-256  a23a6ca290cd9d5c0fc2db63774071446ebc8a4dcf186be43cc583b6c4a8ae5a
+HOST_PACKET 01 09 08 88 7e cc de f0 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 20 21 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3a 3b
+CAPTURE_OBSERVED_MONOTONIC_NS=360463247917261
+HOST_PACKET 01 09 08 58 3c
+CAPTURE_OBSERVED_MONOTONIC_NS=360463248451060
+echo_request_exit=124
+HOST_CAPTURE_OBSERVATION_GAP_US=533.799
+TIMING_SCOPE=userspace packet-capture observations; not wire STOP-to-START
+COUNTER_DELTAS {'tx_packets': 2, 'tx_bytes': 73, 'tx_errors': 0, 'tx_dropped': 0, 'rx_packets': 0, 'rx_errors': 0, 'rx_crc_errors': 0, 'rx_length_errors': 0, 'rx_dropped': 0}
+FRAGMENT index=0 mctp_len=68 i3c_len_with_pec=69 flags=0x88
+FRAGMENT index=1 mctp_len=5 i3c_len_with_pec=6 flags=0x58
+HOST_I3C_TX_PASS
+TEST_EXIT=0
+RUN_EXIT=0
+本轮业务发送期间的 kernel-new.log 为空。
+
+各轮使用的同名工具指纹一致（核对板端留存副本）。
+b699773527beee54c93dc7fa00903be30b656f7d6a0c46fbff0cbff2b4f6e4f0  observe-tx.py
+98f30314973228ccf7926b07c8cb30246d682d4f0649df21b517397a01dd9679  mctp-req
+
+二、Target 材料按操作者在源会话提供的截图转写
+
+归档组 experiment-record-20261130-two-fragments 内含 RESULT.md 与 REPAIR-PROCESS.md；以下文件名供持有原归档的人定位。截图中的折叠、遮挡和截断处未补写。Target BIN/ELF 摘要来自该文字稿，本次未对 Target 二进制独立计算。
+
+A　地址 NACK、WAIT_DA 与空间门槛
+固件构建 2026-11-28 15:25:46 +0800，冻结版本。BIN SHA-256（转录）
+0cdbb7173715e3cb64ee7a10796f2a693775f24320de4b244db50107cc497066
+截图 target-analysis.png、target-wait-da-rx-threshold-sequence.png。原始报告可按 i3c_direct_nack_evidence.json、i3c_wr_ready_analysis.json、rootcause01/readback_analysis.json、rootcause02/queue_head_analysis.json 查找。
+在四泳道示意中，首片 STOP 位于 −0.000208 µs，下一片 START 位于 +0.150384 µs，二者相差 0.150592 µs，即 150.592 ns（仿真时间）。
+
+B　启动接管后、首片收尾 -EPROTO
+固件构建 2026-11-30 20:05:01 +0800，fw03；装载版的校验见 fw03-sha256.txt。
+BIN SHA-256（转录）  9bec05c76feda4bba86f9b161656c5423a7f8a4387cae6358ed621a46495decb
+ELF SHA-256（转录）  02f5200cba2b1ec194d97beed3b3a54f5cef547a687a081228464a6fb439928d
+截图 target-rx-tail-failure.png、rx-start-threshold-4-and-event-handling.png。
+Readback: requested=69, length=69, copied=69；末段描述 0x05010008。报错时 RX=1 字 / Response=0 条；停发后 RX=2 字 / Response=1 条。软件 FAULT，status=-71。
+对应 evidence/target-baseline-verified.json、evidence/post-two-fragments-analysis.json、log/dynamic03/post-two-fragments-pio/result.json。
+
+C　RX 收尾等待描述，完成两片重组
+固件构建 2026-11-30 21:06:36 +0800。HEAD 2eff05a 加未提交改动。对应 evidence/worktree-final.patch。
+BIN SHA-256（转录）  d9c60e9a2fa9cf707467eb215b3be6bb1e2c38fc894375efdba71a285d58f29e
+ELF SHA-256（转录）  e0fc61c5e7e02c713138fc4423510b239dd7d129f441391bf893cab0a4226408
+截图 target-response-wait-fix-pass.png、repair-process-source.png。回查 bmc-rx-desc-wait-20261130-2KJNhY 下 log/normal01/post-host-software-state/result.json 和 log/normal01/post-host-trace-state/result.json。
+首片收尾先见 RX=1 字 / Response=0 条，再见 RX=2 字 / Response=1 条。
+waited_response=1  finished=1  timed_out=0  finish_ret=0
+rx_packets=2；两片 PEC 与长度检查通过。消息交付后 buf_size=65、fragment_size=68、buf=NULL。软件回到 RX_WAIT，error=0；DA=0x44，BUSY/HALT=0，RX/Response 空，pending_tx=0。
+
+修复位置按截图记录。i3c_target.c/.h 涉及门槛与接收状态；bmc_service.c 涉及 WAIT_DA 和启动事件接管；i3c_target_pio.c/.h 涉及本次 RX 收尾等待与 trace。原报告列出 run_rx_response_wait_host_tests.sh、run_rx_startup_host_tests.sh、run_startup_host_tests.sh、run_rx_arm_host_tests.sh，记录其名称以便回查。未见完整测试项和退出码，此次整理未执行这些脚本。
+通过范围为本轮两片接收、生产 PEC、收尾与重组。未做 Target 已交付的全部 65 B 逐字节比较，未验证 IBI 或响应回读。
