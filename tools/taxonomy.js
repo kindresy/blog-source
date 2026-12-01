@@ -13,7 +13,9 @@ const categories = {
     USB: null,
     'AVSBus 与电源管理': null,
     '处理器架构': null,
-    'GPU 通信': null
+    'GPU 通信': null,
+    '测试仪器与协议分析': null,
+    '视频编解码': null
   },
   AI: {
     'Claude Code': { '核心概念': null, '技能与插件': null, '使用排障': null },

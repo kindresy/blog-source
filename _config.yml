@@ -81,6 +81,8 @@ category_map:
   AVSBus 与电源管理: power-management
   处理器架构: processor-architecture
   GPU 通信: gpu-communication
+  测试仪器与协议分析: test-instruments
+  视频编解码: video-codecs
   AI: AI
   Claude Code: claude-code
   OpenClaw: openclaw

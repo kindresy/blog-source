@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="400" viewBox="0 0 432 400" role="img" aria-labelledby="title desc">
+  <title id="title">同一次归还调用里的两条告警</title>
+  <desc id="desc">归还一帧时，底层发现条目已经处理，打第一条告警，给调用方返回失败。上层据此打第二条告警。旧实现随后仍通知解码器帧已消费。</desc>
+  <rect width="432" height="400" rx="14" fill="#f6f8fa"/>
+  <g font-family="system-ui, 'Noto Sans CJK SC', sans-serif" fill="#202e3a">
+    <text x="24" y="36" font-size="18" font-weight="650">一笔帧归还，沿失败分支往下走</text>
+    <path d="M41 80v245" fill="none" stroke="#8c9aa4" stroke-width="2"/>
+    <g fill="#27685b">
+      <circle cx="41" cy="82" r="8"/><circle cx="41" cy="152" r="8"/><circle cx="41" cy="238" r="8"/>
+    </g>
+    <text x="66" y="88" font-size="17" font-weight="600">调用方请求归还一帧</text>
+    <text x="66" y="148" font-size="14" fill="#27685b">第一条告警 · 底层匹配函数</text>
+    <text x="66" y="177" font-size="17">条目已处理，向上返回匹配失败</text>
+    <text x="66" y="234" font-size="14" fill="#27685b">第二条告警 · 上层归还函数</text>
+    <text x="66" y="263" font-size="17">收到失败结果，记录本次未匹配</text>
+    <rect x="24" y="301" width="384" height="76" rx="9" fill="#f3e5d5"/>
+    <circle cx="41" cy="325" r="6" fill="#965c22"/>
+    <text x="66" y="331" font-size="16" font-weight="600" fill="#6e441a">旧实现接着做了什么？</text>
+    <text x="66" y="357" font-size="16">继续通知解码器“该帧已消费”。</text>
+  </g>
+</svg>

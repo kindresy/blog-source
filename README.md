@@ -4,7 +4,7 @@ This repository is the Hexo source repository for the blog. It is used for writi
 
 ## 文章分类与标签
 
-- 嵌入式开发：I3C、MCTP 与 PLDM、PCIe、I2C、DMA、SD、SPI、USB、AVSBus 与电源管理、处理器架构、GPU 通信。
+- 嵌入式开发：I3C、MCTP 与 PLDM、PCIe、I2C、DMA、SD、SPI、USB、AVSBus 与电源管理、处理器架构、GPU 通信、测试仪器与协议分析、视频编解码。
 - AI：Claude Code、OpenClaw、工程实践。
 - 生活记录：身心与状态、旅行与见闻。
 

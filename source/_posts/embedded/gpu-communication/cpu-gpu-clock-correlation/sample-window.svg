@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="240" viewBox="0 0 440 240" role="img" aria-labelledby="title desc">
+  <title id="title">一次 GPU 计数器读取的时间窗口</title>
+  <desc id="desc">CPU 在 8,999,750 纳秒与 9,000,250 纳秒分别读时钟。GPU 在两者之间的某个时刻锁存了 1,000,000 tick。用中点 9,000,000 纳秒估计，误差至多 250 纳秒。</desc>
+  <rect width="440" height="240" rx="14" fill="#f6f8fa"/>
+  <g font-family="system-ui, 'Noto Sans CJK SC', sans-serif" fill="#202e3a">
+    <text x="24" y="36" font-size="18" font-weight="650">CPU 两次读时钟，相隔 500 ns</text>
+    <g font-size="14">
+      <text x="40" y="72">第一次</text>
+      <text x="400" y="72" text-anchor="end">第二次</text>
+    </g>
+    <g font-size="16" font-weight="600">
+      <text x="40" y="96">8,999,750 ns</text>
+      <text x="400" y="96" text-anchor="end">9,000,250 ns</text>
+    </g>
+    <rect x="40" y="114" width="360" height="45" rx="6" fill="#d7ece7"/>
+    <path d="M40 108v57m360-57v57" fill="none" stroke="#27685b" stroke-width="2.5"/>
+    <text x="220" y="142" font-size="15" text-anchor="middle" fill="#194d43">GPU 在此区间内锁存了 1,000,000 tick</text>
+    <path d="M220 161v16" fill="none" stroke="#546578" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="220" cy="178" r="3.5" fill="#546578"/>
+    <text x="220" y="200" font-size="16" font-weight="600" text-anchor="middle">估计中点 9,000,000 ns</text>
+    <text x="220" y="223" font-size="14" text-anchor="middle">向左或向右，最多各差 250 ns</text>
+  </g>
+</svg>
