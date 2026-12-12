@@ -13,13 +13,14 @@ function check(directory) {
   let count = 0;
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
+    assert(!/dv108/i.test(entry.name), `${file}: 文件或目录名存在未替换的项目标识`);
     if (entry.isDirectory()) {
       count += check(file);
       continue;
     }
     if (!/\.(md|html|svg|txt)$/i.test(entry.name)) continue;
     const raw = fs.readFileSync(file, 'utf8');
-    assert(!/NGU800P|EDGE10/i.test(raw), `${file}: 存在未脱敏的项目标识`);
+    assert(!/NGU800P|EDGE10|dv108/i.test(raw), `${file}: 存在未脱敏的项目标识`);
     if (!entry.name.endsWith('.md')) continue;
     assert(raw.startsWith('---\n'), `${file}: 缺少 Front Matter`);
     const post = frontMatter.parse(raw);
