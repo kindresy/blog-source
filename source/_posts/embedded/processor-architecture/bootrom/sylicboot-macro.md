@@ -1,7 +1,7 @@
 ---
 title: "启动宏解释器"
 date: 2026-12-16 10:49:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis]
 permalink: 2026/12/16/sylicboot-macro/
 ---

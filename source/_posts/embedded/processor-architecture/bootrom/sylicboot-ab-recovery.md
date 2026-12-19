@@ -1,7 +1,7 @@
 ---
 title: "A/B 启动、升级与断电恢复"
 date: 2026-12-16 10:51:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis]
 permalink: 2026/12/16/sylicboot-ab-recovery/
 ---

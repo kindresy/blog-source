@@ -12,7 +12,7 @@ const categories = {
     SPI: null,
     USB: null,
     'AVSBus 与电源管理': null,
-    '处理器架构': null,
+    '处理器架构': { BootROM: null },
     'GPU 通信': null,
     '测试仪器与协议分析': null,
     '视频编解码': null
@@ -39,7 +39,7 @@ function validCategoryPath(names) {
     if (branch === null || !Object.hasOwn(branch, name)) return false;
     branch = branch[name];
   }
-  return branch === null;
+  return branch === null || branch === categories['嵌入式开发']['处理器架构'];
 }
 
 module.exports = { categories, articleTypes, validCategoryPath };

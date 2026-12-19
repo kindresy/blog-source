@@ -1,7 +1,7 @@
 ---
 title: "SPI NOR 发现与读协议协商"
 date: 2026-12-16 10:52:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis, spi, sfdp]
 permalink: 2026/12/16/sylicboot-flash-negotiation/
 ---

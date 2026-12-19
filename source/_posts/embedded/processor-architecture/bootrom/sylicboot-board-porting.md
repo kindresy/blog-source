@@ -1,7 +1,7 @@
 ---
 title: "SylicBoot 板级移植：从主机 Mock 到真实 HAL"
 date: 2026-12-16 10:58:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, tutorial]
 permalink: 2026/12/16/sylicboot-board-porting/
 ---

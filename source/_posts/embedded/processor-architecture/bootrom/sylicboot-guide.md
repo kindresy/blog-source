@@ -1,7 +1,7 @@
 ---
 title: "SylicBoot 文档导航：从第一轮启动回放开始"
 date: 2026-12-16 10:59:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, tutorial]
 permalink: 2026/12/16/sylicboot-guide/
 ---

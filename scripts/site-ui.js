@@ -7,10 +7,14 @@ const { articleTypes } = require('../tools/taxonomy');
 
 const names = values => values?.toArray ? values.toArray().map(x => x.name) : [];
 const slug = post => String(post.path || '').replace(/\/index\.html$/, '/').split('/').filter(Boolean).pop();
-const topicFor = post => profile.topics.find(t => names(post?.categories).includes(t.name) || post?.category === t.name);
+const topicFor = post => {
+  const categories = names(post?.categories).reverse();
+  const name = categories.find(name => profile.topics.some(topic => topic.name === name));
+  return profile.topics.find(topic => topic.name === (name || post?.category));
+};
 const reading = topic => {
   if (!topic) return [];
-  const all = hexo.locals.get('posts').toArray().filter(p => names(p.categories).includes(topic.name));
+  const all = hexo.locals.get('posts').toArray().filter(p => topicFor(p) === topic);
   return all.sort((a, b) => {
     const ia = topic.order.indexOf(slug(a)), ib = topic.order.indexOf(slug(b));
     return (ia < 0 ? 1000 : ia) - (ib < 0 ? 1000 : ib) || +a.date - +b.date;

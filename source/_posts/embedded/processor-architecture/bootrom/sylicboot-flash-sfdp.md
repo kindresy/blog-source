@@ -1,7 +1,7 @@
 ---
 title: "SPI NOR 器件发现与 SFDP 解析"
 date: 2026-12-16 10:53:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis, spi, sfdp]
 permalink: 2026/12/16/sylicboot-flash-sfdp/
 ---

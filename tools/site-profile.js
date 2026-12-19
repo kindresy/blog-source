@@ -13,6 +13,18 @@ module.exports = {
     { name: 'USB', mark: 'USB', description: '从主机的下载进度追到板端交接，再看驱动怎样收尾。', order: ['usb-download-bl2-handoff', 'usb-unplug-download-progress', 'usb-tx-pending-lifetime'] },
     { name: 'AVSBus 与电源管理', mark: 'AVS', description: '拆开调压器的响应帧，把读回值与总线校验对上。', order: ['avsbus-status-crc'] },
     { name: '处理器架构', mark: 'CPU', description: '从串口收到一个字节开始，分别走一遍 RISC-V 和 Arm 的中断路径。另有一组 SRAM 实验，记录打开与关闭缓存后 CPU 读到了什么。', order: ['riscv-architecture-interrupt-basics', 'riscv-aia-interrupt-path', 'arm-gic-interrupt-walkthrough', 'arm-gic-vs-riscv-aia', 'zephyr-riscv-uart-interrupt-stack', 'linux-riscv-aplic-imsic-uart-interrupt', 'cache-admission-sram-observation'] },
+    {
+      name: 'BootROM',
+      mark: 'ROM',
+      description: '从 SylicBoot 的启动回放出发，了解镜像怎样装载、启动失败怎样恢复，以及 HAL 怎样接入板级硬件。',
+      readingTitle: 'SylicBoot 文档导航',
+      order: [
+        'sylicboot-guide', 'sylicboot-design', 'sylicboot-user-guide', 'sylicboot-architecture',
+        'sylicboot-features', 'sylicboot-board-porting', 'sylicboot-flash-sfdp',
+        'sylicboot-flash-negotiation', 'sylicboot-ab-recovery', 'sylicboot-macro',
+        'sylicboot-download', 'sylicboot-crypto', 'sylicboot-integration-tests'
+      ]
+    },
     { name: 'GPU 通信', mark: 'GPU', description: '核对网卡写进显存的数据，也读懂 GPU 日志里的时间戳。', order: ['roce-gpu-data-verification', 'cpu-gpu-clock-correlation'] },
     { name: '测试仪器与协议分析', mark: 'LA', description: '拿一段逻辑分析仪采样，沿时钟边沿读出总线上的字节。', order: ['decodehub-spi-waveform-to-event'] },
     { name: '视频编解码', mark: '视频', description: '跟着解码器交出和收回一帧图像，看缓冲区由谁负责。', order: ['hevc-output-buffer-return'] },

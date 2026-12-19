@@ -1,11 +1,21 @@
-<% const ordered = engineering_reading(topic); %>
+<%
+const ordered = engineering_reading(topic);
+const categories = site.categories.toArray();
+const parent = categories.find(category => category.name === topic.name);
+const children = parent ? categories.filter(category => category.parent === parent._id) : [];
+%>
 <section class="topic-intro">
   <span class="eyebrow">专题阅读 · <%= ordered.length %> 篇</span>
   <h1><%= topic.name %></h1>
   <p><%= topic.description %></p>
+  <% if (children.length) { %>
+    <div class="topic-subcategories" aria-label="<%= topic.name %>的内容方向">
+      <% for (const child of children) { %><a href="<%= url_for(child.path) %>"><%= child.name %><span><%= child.posts.length %></span></a><% } %>
+    </div>
+  <% } %>
   <% if (ordered.length && topic.order.length) { %>
     <details class="reading-route" open>
-      <summary>建议从这里开始</summary>
+      <summary><%= topic.readingTitle || '建议从这里开始' %></summary>
       <ol>
         <% for (const post of ordered.slice(0, topic.readingLimit || ordered.length)) { %>
           <li><a href="<%= url_for(post.path) %>"><%= post.title %></a><span class="route-type"><%= engineering_meta(post).type %></span></li>

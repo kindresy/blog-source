@@ -1,7 +1,7 @@
 ---
 title: "SylicBoot 使用手册"
 date: 2026-12-16 10:54:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, tutorial]
 permalink: 2026/12/16/sylicboot-user-guide/
 ---

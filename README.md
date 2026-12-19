@@ -4,11 +4,13 @@ This repository is the Hexo source repository for the blog. It is used for writi
 
 ## 文章分类与标签
 
-- 嵌入式开发：I3C、MCTP 与 PLDM、PCIe、I2C、DMA、SD、SPI、USB、AVSBus 与电源管理、处理器架构、GPU 通信、测试仪器与协议分析、视频编解码。
+- 嵌入式开发：I3C、MCTP 与 PLDM、PCIe、I2C、DMA、SD、SPI、USB、AVSBus 与电源管理、处理器架构（含 BootROM 专题）、GPU 通信、测试仪器与协议分析、视频编解码。
 - AI：Claude Code、OpenClaw、工程实践。
 - 生活记录：身心与状态、旅行与见闻。
 
 完整分类树在 `tools/taxonomy.js` 中维护，博客分类首页自动按该树展示层级和文章数量。Front Matter 的 `categories` 数组按从一级分类到末级方向填写，例如 `[嵌入式开发, MCTP 与 PLDM, 移植与回归]` 或 `[生活记录, 身心与状态]`。新增分类时，同时为 `_config.yml` 的 `category_map` 配置稳定的英文路径。
+
+BootROM 文档的阅读顺序从 SylicBoot 文档导航开始。通用处理器架构文章仍可直接归到处理器架构。
 
 源码目录与分类对应，分别位于 `source/_posts/embedded/`、`source/_posts/ai/`、`source/_posts/life-record/`，再按专题和内容方向细分。图片、交互图和证据附件跟随同名文章目录保存。
 

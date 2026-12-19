@@ -1,7 +1,7 @@
 ---
 title: "主机真实密码算法集成测试"
 date: 2026-12-16 10:50:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis, secure-boot]
 permalink: 2026/12/16/sylicboot-crypto/
 ---

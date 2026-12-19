@@ -1,7 +1,7 @@
 ---
 title: "第 7 章　主机下载与故障恢复"
 date: 2026-12-16 10:48:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis]
 permalink: 2026/12/16/sylicboot-download/
 ---

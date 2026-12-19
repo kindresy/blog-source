@@ -1,7 +1,7 @@
 ---
 title: "SylicBoot 特性分析与实现"
 date: 2026-12-16 10:55:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, code-analysis]
 permalink: 2026/12/16/sylicboot-features/
 ---

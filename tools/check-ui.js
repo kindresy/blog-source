@@ -28,6 +28,17 @@ for (const topic of ['i3c', 'mctp-pldm', 'pcie', 'dma']) {
     assert(fs.existsSync(target), `无效站内链接：${route}`);
   }
 }
+const processor = 'categories/embedded-tech/processor-architecture';
+const bootrom = processor + '/bootrom';
+const guide = '/2026/12/16/sylicboot-guide/';
+assert(read('categories').includes('/' + bootrom + '/'), '分类首页缺少 BootROM 入口');
+assert(read(processor).includes('/' + bootrom + '/'), '处理器架构缺少 BootROM 入口');
+const bootRoute = read(bootrom).match(/<details class="reading-route"[\s\S]*?<\/details>/)?.[0];
+assert(bootRoute?.includes('SylicBoot 文档导航'), 'BootROM 专题缺少文档导航');
+const bootLinks = Array.from(bootRoute.matchAll(/href="(\/2026\/12\/16\/sylicboot-[^"]+)"/g), match => match[1]);
+assert.equal(bootLinks[0], guide, 'SylicBoot 文档导航须位于首位');
+assert.equal(new Set(bootLinks).size, 13, 'BootROM 专题须链接全部 13 篇 SylicBoot 文档');
+for (const link of bootLinks) read(link.slice(1));
 let posts = 0;
 function checkPosts(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -48,4 +59,4 @@ for (const asset of ['css/engineering.css', 'js/engineering.js', 'images/evening
 const testcases = read('2026/11/27/mctp-pldm-porting-acceptance-testcases');
 assert(testcases.includes('data-reading-width') && testcases.includes('engineering-related'), '文章缺少阅读工具或专题导航');
 assert(testcases.includes('证据截至 2026-11-27'), '工程文章缺少明确证据日期');
-console.log(`UI 检查通过：关于页、${branches} 个分类入口、4 条阅读路线、${posts} 个文章旧地址与阅读资源。`);
+console.log(`UI 检查通过：关于页、${branches} 个分类入口、专题阅读路线、${posts} 个文章旧地址与阅读资源。`);

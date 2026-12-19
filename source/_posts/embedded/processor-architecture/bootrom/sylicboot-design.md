@@ -1,7 +1,7 @@
 ---
 title: "SylicBoot BootROM 设计方案"
 date: 2026-12-16 10:57:00
-categories: [嵌入式开发, 处理器架构]
+categories: [嵌入式开发, 处理器架构, BootROM]
 tags: [bootrom, sylicboot, reading-notes]
 permalink: 2026/12/16/sylicboot-design/
 ---
